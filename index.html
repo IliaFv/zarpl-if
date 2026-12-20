@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Зарплата IF</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Зарплата IF">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f6f5f1; --surface:#ffffff; --text:#1d2321; --muted:#6b7570; --line:#dedcd4;
+  --accent:#1f6f5c; --on-accent:#ffffff;
+  --off-ring:#d93a3a; --off-fill:#fbdcdc; --today:#1d2321;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#151a18; --surface:#1e2522; --text:#ecefed; --muted:#97a19c; --line:#2f3935;
+    --accent:#3fb596; --on-accent:#0d1512;
+    --off-ring:#ef6a6a; --off-fill:#4a2626; --today:#ecefed;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#151a18; --surface:#1e2522; --text:#ecefed; --muted:#97a19c; --line:#2f3935;
+  --accent:#3fb596; --on-accent:#0d1512;
+  --off-ring:#ef6a6a; --off-fill:#4a2626; --today:#ecefed;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:"Manrope","Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-y:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.menu-btn{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 16px;font-weight:700}
+.nav{display:flex;align-items:center;gap:4px}
+.nav button{background:none;border:0;font-size:22px;width:40px;height:40px;border-radius:50%}
+.nav button:active{background:var(--line)}
+.month{min-width:0;text-align:center;font-weight:800;font-size:23px;text-transform:capitalize;cursor:pointer;padding:4px 6px}
+main{padding:4px 10px 0;touch-action:pan-y}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.dow div{text-align:center;color:var(--muted);font-size:13px;font-weight:400;padding:6px 0}
+.dow div:nth-child(n+6){font-weight:800;color:var(--text)}
+.grid{align-content:start;row-gap:6px}
+.cell{display:flex;justify-content:center;align-items:center;aspect-ratio:1/1;max-height:64px}
+.day{width:84%;max-width:52px;aspect-ratio:1/1;border-radius:50%;border:2px solid transparent;
+  background:none;font-size:17px;font-weight:400;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation}
+.day.off{border-color:var(--off-ring);background:var(--off-fill)}
+.day.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--today)}
+.day.pressing{transform:scale(.92)}
+.day.we{font-weight:800}
+.hint{color:var(--muted);font-size:13px;text-align:center;padding:10px 16px 4px;line-height:1.4}
+.bottom{padding:8px 16px 16px}
+.calc{width:100%;background:var(--accent);color:var(--on-accent);border:0;border-radius:14px;padding:17px;font-weight:800;font-size:17px}
+.calc.pressing{transform:scale(.98)}
+.result{margin:12px 0 0;touch-action:pan-y;transition:transform .2s,opacity .2s;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.result .big{font-size:32px;font-weight:800;line-height:1.1}
+.result .sub{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.4}
+.result[hidden]{display:none}
+.extra{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.extra .big{font-size:26px}
+.extra[hidden]{display:none}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.overlay[hidden]{display:none}
+.overlay.clear{background:transparent;display:block}
+.overlay.clear[hidden]{display:none}
+.pop{position:fixed;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.pop button{display:block;background:var(--off-fill);border:1px solid var(--off-ring);border-radius:8px;padding:9px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.sheet{width:100%;max-width:480px;background:var(--surface);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
+.sheet h2{margin:0 0 14px;font-size:19px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+input{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);user-select:text;-webkit-user-select:text}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+.btns{display:flex;gap:10px;margin-top:18px}
+.btns button{flex:1;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.btns .primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btns .danger{background:var(--off-fill);border-color:var(--off-ring)}
+.note{color:var(--muted);font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" id="menuBtn">Меню</button>
+  <div class="nav">
+    <button id="prev" aria-label="Предыдущий месяц">‹</button>
+    <div class="month" id="monthName"></div>
+    <button id="next" aria-label="Следующий месяц">›</button>
+  </div>
+</header>
+
+<main>
+  <div class="dow"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
+  <div class="grid" id="grid"></div>
+  <div class="hint">Удерживайте дату, чтобы отметить выходной</div>
+</main>
+
+<div class="bottom">
+  <button class="calc" id="calc">Расчёт зарплаты за месяц</button>
+  <div class="result" id="result" hidden>
+    <div class="big" id="resBig"></div>
+    <div class="sub" id="resSub"></div>
+    <div class="extra" id="extra" hidden><div class="big" id="exBig"></div></div>
+  </div>
+</div>
+
+<!-- Настройки -->
+<div class="overlay" id="settings" hidden>
+  <div class="sheet">
+    <h2>Настройки</h2>
+    <label for="hours">Часов в смену</label>
+    <input id="hours" type="number" inputmode="decimal" min="0" step="0.5">
+    <label for="rate">Оплата за один час</label>
+    <input id="rate" type="number" inputmode="decimal" min="0" step="any">
+    <label for="exp">Прочие расходы</label>
+    <input id="exp" type="number" inputmode="decimal" min="0" step="any">
+    <label for="cur">Валюта</label>
+    <input id="cur" type="text" maxlength="6">
+    <div class="btns">
+      <button id="setCancel">Отмена</button>
+      <button class="primary" id="setSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Меню даты -->
+<div class="overlay clear" id="dayMenu" hidden>
+  <div class="pop" id="pop"><button id="dayToggle"></button></div>
+</div>
+
+<!-- Период -->
+<div class="overlay" id="period" hidden>
+  <div class="sheet">
+    <h2>Расчёт за период</h2>
+    <div class="row">
+      <div><label for="pFrom">С даты</label><input id="pFrom" type="date"></div>
+      <div><label for="pTo">По дату</label><input id="pTo" type="date"></div>
+    </div>
+    <label for="pOff">Количество выходных</label>
+    <input id="pOff" type="number" inputmode="numeric" min="0" step="1">
+    <div class="note" id="pNote"></div>
+    <div class="btns">
+      <button id="pCancel">Отмена</button>
+      <button class="primary" id="pGo">Рассчитать</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var MONTHS=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+  var KEY="zarplata-v1";
+  var state={hours:8,rate:0,exp:0,cur:"₽",off:{}};
+  try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){state.hours=s.hours;state.rate=s.rate;state.cur=s.cur||"₽";state.exp=s.exp||0;state.off=s.off||{};}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+  var now=new Date();var lastTotal=0;
+  var view={y:now.getFullYear(),m:now.getMonth()};
+  var $=function(id){return document.getElementById(id)};
+  var hl=document.createElement("label");
+  hl.style.cssText="position:fixed;left:-100px;top:0;opacity:0;pointer-events:none";
+  var hc=document.createElement("input");hc.type="checkbox";hc.setAttribute("switch","");
+  hl.appendChild(hc);document.body.appendChild(hl);
+  function hapt(){
+    if(navigator.vibrate){try{navigator.vibrate(30);return;}catch(e){}}
+    try{hl.click();}catch(e){}
+  }
+
+  function pad(n){return n<10?"0"+n:""+n}
+  function key(y,m,d){return y+"-"+pad(m+1)+"-"+pad(d)}
+  function daysIn(y,m){return new Date(y,m+1,0).getDate()}
+  function fmt(n){return Math.round(n*100)/100;}
+  function money(n){return fmt(n).toLocaleString("ru-RU")+" "+state.cur}
+  function plural(n,a,b,c){var x=Math.abs(n)%100,y=x%10;if(x>10&&x<20)return c;if(y>1&&y<5)return b;if(y===1)return a;return c}
+
+  function longPress(el,fn,onStart,onEnd){
+    var t=null,fired=false,sx=0,sy=0;
+    el.addEventListener("pointerdown",function(e){
+      fired=false;sx=e.clientX;sy=e.clientY;
+      if(onStart)onStart();
+      t=setTimeout(function(){fired=true;hapt();if(onEnd)onEnd();fn();},500);
+    });
+    function cancel(){clearTimeout(t);if(onEnd)onEnd();}
+    el.addEventListener("pointerup",cancel);
+    el.addEventListener("pointerleave",cancel);
+    el.addEventListener("pointercancel",cancel);
+    el.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)cancel();});
+    el.addEventListener("contextmenu",function(e){e.preventDefault();});
+    return function(){var f=fired;fired=false;return f;};
+  }
+
+  function render(){
+    $("monthName").textContent=MONTHS[view.m]+" "+view.y;
+    var grid=$("grid");grid.innerHTML="";
+    var first=new Date(view.y,view.m,1).getDay();
+    var offset=(first+6)%7;
+    for(var i=0;i<offset;i++){grid.appendChild(document.createElement("div"));}
+    var n=daysIn(view.y,view.m);
+    for(var d=1;d<=n;d++){
+      (function(d){
+        var k=key(view.y,view.m,d);
+        var cell=document.createElement("div");cell.className="cell";
+        var b=document.createElement("button");
+        b.className="day"+(state.off[k]?" off":"")+(isToday(d)?" today":"")+(((offset+d-1)%7)>=5?" we":"");
+        b.textContent=d;
+        longPress(b,function(){openDay(k,d,b);},function(){b.classList.add("pressing")},function(){b.classList.remove("pressing")});
+        cell.appendChild(b);grid.appendChild(cell);
+      })(d);
+    }
+    $("result").hidden=true;
+  }
+  function isToday(d){return view.y===now.getFullYear()&&view.m===now.getMonth()&&d===now.getDate();}
+
+  $("prev").onclick=function(){view.m--;if(view.m<0){view.m=11;view.y--;}render();};
+  $("next").onclick=function(){view.m++;if(view.m>11){view.m=0;view.y++;}render();};
+
+  /* Меню даты */
+  var curKey=null;
+  function openDay(k,d,btn){
+    curKey=k;
+    $("dayToggle").textContent=state.off[k]?"Убрать выходной":"Сделать выходным";
+    $("dayMenu").hidden=false;
+    var pop=$("pop"),r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+    var left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2));
+    var top=r.top-h-6;
+    if(top<8)top=r.bottom+6;
+    pop.style.left=left+"px";pop.style.top=top+"px";
+  }
+  $("dayToggle").onclick=function(){
+    if(state.off[curKey])delete state.off[curKey];else state.off[curKey]=1;
+    save();$("dayMenu").hidden=true;render();
+  };
+  $("dayMenu").onclick=function(e){if(e.target===$("dayMenu"))$("dayMenu").hidden=true;};
+
+  /* Настройки */
+  $("menuBtn").onclick=function(){
+    $("hours").value=state.hours;$("rate").value=state.rate||"";$("exp").value=state.exp||"";$("cur").value=state.cur;
+    $("settings").hidden=false;
+  };
+  $("setCancel").onclick=function(){$("settings").hidden=true;};
+  $("setSave").onclick=function(){
+    var h=parseFloat($("hours").value),r=parseFloat($("rate").value),e=parseFloat($("exp").value);
+    state.hours=isNaN(h)?0:h;state.rate=isNaN(r)?0:r;state.cur=$("cur").value.trim()||"₽";state.exp=isNaN(e)?0:Math.max(0,e);
+    save();$("settings").hidden=true;
+  };
+
+  /* Расчёт за месяц (обычное нажатие) */
+  function showResult(total,days,off,label){
+    var work=days-off;
+    lastTotal=total;$("extra").hidden=true;$("resBig").textContent=money(total);
+    $("resSub").textContent=label.charAt(0).toUpperCase()+label.slice(1)+": "+work+" "+plural(work,"рабочий день","рабочих дня","рабочих дней");
+    var rs=$("result");rs.style.transition="none";rs.style.transform="";rs.style.opacity="";rs.hidden=false;
+  }
+  function countOff(fromD,toD){
+    var c=0;
+    for(var k in state.off){if(k>=fromD&&k<=toD)c++;}
+    return c;
+  }
+  function ymd(d){return key(d.getFullYear(),d.getMonth(),d.getDate());}
+
+  var calcFired=longPress($("calc"),openPeriod,function(){$("calc").classList.add("pressing")},function(){$("calc").classList.remove("pressing")});
+  $("calc").addEventListener("click",function(){
+    if(calcFired())return;
+    if(!$("result").hidden){$("result").hidden=true;return;}
+    if(!state.rate){$("menuBtn").click();return;}
+    var n=daysIn(view.y,view.m);
+    var off=countOff(key(view.y,view.m,1),key(view.y,view.m,n));
+    var work=n-off;
+    showResult(work*state.hours*state.rate-(state.exp||0),n,off,MONTHS[view.m]);
+  });
+
+  /* Расчёт за период (долгое нажатие) */
+  function updateOffNote(){
+    var f=$("pFrom").value,t=$("pTo").value;
+    if(!f||!t)return;
+    var c=countOff(f,t);
+    $("pOff").value=c;
+    $("pNote").textContent="Отмеченных в календаре выходных за период: "+c+". Число можно изменить.";
+  }
+  function openPeriod(){
+    var first=new Date(view.y,view.m,1);
+    var isCur=view.y===now.getFullYear()&&view.m===now.getMonth();
+    var last=isCur?now:new Date(view.y,view.m+1,0);
+    $("pFrom").value=ymd(first);$("pTo").value=ymd(last);
+    updateOffNote();
+    $("period").hidden=false;
+  }
+  $("pFrom").onchange=updateOffNote;
+  $("pTo").onchange=updateOffNote;
+  $("pCancel").onclick=function(){$("period").hidden=true;};
+  $("pGo").onclick=function(){
+    var f=$("pFrom").value,t=$("pTo").value;
+    if(!f||!t||f>t){$("pNote").textContent="Проверьте даты: начало должно быть не позже конца.";return;}
+    var a=new Date(f+"T00:00:00"),b=new Date(t+"T00:00:00");
+    var days=Math.round((b-a)/86400000)+1;
+    var off=Math.max(0,Math.min(days,parseInt($("pOff").value,10)||0));
+    if(!state.rate){$("period").hidden=true;$("menuBtn").click();return;}
+    showResult((days-off)*state.hours*state.rate,days,off,"Период");
+    $("period").hidden=true;
+  };
+
+  /* Свайп по календарю листает месяцы, нажатие на название возвращает к текущему */
+  (function(){
+    var m=document.querySelector("main"),sx=null,sy=0;
+    m.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;});
+    m.addEventListener("pointercancel",function(){sx=null;});
+    m.addEventListener("pointerup",function(e){
+      if(sx===null)return;
+      var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){
+        if(dx<0){view.m++;if(view.m>11){view.m=0;view.y++;}}
+        else{view.m--;if(view.m<0){view.m=11;view.y--;}}
+        render();
+      }
+    });
+    $("monthName").onclick=function(){view.y=now.getFullYear();view.m=now.getMonth();render();};
+  })();
+
+  /* Свайп убирает результат */
+  (function(){
+    var rs=$("result"),sx=null,dx=0;
+    rs.addEventListener("pointerdown",function(e){sx=e.clientX;dx=0;rs.style.transition="none";try{rs.setPointerCapture(e.pointerId);}catch(x){}});
+    rs.addEventListener("pointermove",function(e){
+      if(sx===null)return;
+      dx=e.clientX-sx;
+      rs.style.transform="translateX("+dx+"px)";
+      rs.style.opacity=Math.max(.3,1-Math.abs(dx)/300);
+    });
+    function end(){
+      if(sx===null)return;
+      sx=null;
+      rs.style.transition="transform .2s,opacity .2s";
+      if(Math.abs(dx)>60){
+        rs.style.transform="translateX("+(dx>0?"110%":"-110%")+")";rs.style.opacity="0";
+        setTimeout(function(){rs.hidden=true;},200);
+      }else{rs.style.transform="";rs.style.opacity="";}
+    }
+    rs.addEventListener("pointerup",end);
+    rs.addEventListener("pointercancel",end);
+    longPress(rs,function(){
+      var t=lastTotal,half=(state.exp||0)/2,v,cap;
+      if(t>1500){v=t-1200;cap="− 1200";}
+      else{v=t-600+half;cap="− 600 + "+fmt(half)+" (половина прочих расходов)";}
+      $("exBig").textContent=money(v);$("extra").hidden=false;
+    });
+  })();
+
+  render();
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>
