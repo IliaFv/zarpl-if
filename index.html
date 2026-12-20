@@ -43,15 +43,16 @@ body{margin:0;height:100%;background:var(--bg);color:var(--text);
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-y:auto}
 button{font:inherit;color:inherit;cursor:pointer}
 header{display:flex;align-items:center;justify-content:space-between;padding:14.4px 8px 14.4px 19px}
-.menu-btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-weight:700}
+.menu-btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-weight:700;color:var(--accent);margin-left:4px;line-height:1.2}
 .nav{display:flex;align-items:center;gap:4.8px}
-.nav button{background:none;border:0;font-size:26.4px;width:48px;height:48px;border-radius:50%}
+.nav button{background:none;border:0;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;color:var(--text)}
+.nav svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .nav button:active{background:var(--line)}
 .month{min-width:0;text-align:center;font-weight:800;font-size:27.6px;text-transform:capitalize;cursor:pointer;padding:4.8px 7.2px}
 main{padding:4.8px 12px 0;touch-action:pan-y}
 .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr)}
 .dow div{text-align:center;color:var(--muted);font-size:15.6px;font-weight:400;padding:7.2px 0}
-.dow div:nth-child(n+6){font-weight:800;color:var(--text)}
+.dow div:nth-child(n+6){font-weight:800;color:var(--accent)}
 .grid{align-content:start;row-gap:7.2px}
 .cell{display:flex;justify-content:center;align-items:center;aspect-ratio:1/1;max-height:76.8px}
 .day{width:84%;max-width:62.4px;aspect-ratio:1/1;border-radius:50%;border:2px solid transparent;
@@ -59,7 +60,7 @@ main{padding:4.8px 12px 0;touch-action:pan-y}
 .day.off{border-color:var(--off-ring);background:var(--off-fill)}
 .day.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4.8px var(--today)}
 .day.pressing{transform:scale(.92)}
-.day.we{font-weight:800}
+.day.we{font-weight:800;color:var(--accent)}
 .hint{color:var(--muted);font-size:15.6px;text-align:center;padding:12px 19.2px 4.8px;line-height:1.4}
 .bottom{padding:9.6px 19.2px 19.2px}
 .calc{width:100%;background:var(--accent);color:var(--on-accent);border:0;border-radius:16.8px;padding:20.4px;font-weight:800;font-size:20.4px}
@@ -82,7 +83,10 @@ main{padding:4.8px 12px 0;touch-action:pan-y}
 label{display:block;font-weight:600;font-size:16.8px;margin:14.4px 0 6px}
 input{width:100%;font:inherit;font-size:20.4px;padding:14.4px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);user-select:text;-webkit-user-select:text}
 .row{display:flex;gap:12px}
-.row>div{flex:1}
+.row>div{flex:1;min-width:0}
+input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;font-size:17px;padding:12px 8px;text-align:left;display:block}
+#period .sheet{width:calc(100% - 40px);max-width:400px;margin-bottom:20px;border-radius:24px;padding:20px 16px}
+#period .row{gap:8px}
 .btns{display:flex;gap:12px;margin-top:21.6px}
 .btns button{flex:1;padding:16.8px;border-radius:14.4px;border:1px solid var(--line);background:var(--bg);font-weight:700}
 .btns .primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -99,9 +103,9 @@ main{padding:28px 8px 0}
 <header>
   <button class="menu-btn" id="menuBtn">Меню</button>
   <div class="nav">
-    <button id="prev" aria-label="Предыдущий месяц">‹</button>
+    <button id="prev" aria-label="Предыдущий месяц"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8"/></svg></button>
     <div class="month" id="monthName"></div>
-    <button id="next" aria-label="Следующий месяц">›</button>
+    <button id="next" aria-label="Следующий месяц"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
   </div>
 </header>
 
