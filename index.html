@@ -42,8 +42,8 @@ body{margin:0;height:100%;background:var(--bg);color:var(--text);
   font-family:"Manrope","Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-y:auto}
 button{font:inherit;color:inherit;cursor:pointer}
-header{display:flex;align-items:center;justify-content:space-between;padding:14.4px 19.2px}
-.menu-btn{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10.8px 19.2px;font-weight:700}
+header{display:flex;align-items:center;justify-content:space-between;padding:14.4px 8px 14.4px 19px}
+.menu-btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-weight:700}
 .nav{display:flex;align-items:center;gap:4.8px}
 .nav button{background:none;border:0;font-size:26.4px;width:48px;height:48px;border-radius:50%}
 .nav button:active{background:var(--line)}
@@ -69,7 +69,7 @@ main{padding:4.8px 12px 0;touch-action:pan-y}
 .result .sub{color:var(--muted);font-size:16.8px;margin-top:7.2px;line-height:1.4}
 .result[hidden]{display:none}
 .extra{margin-top:14.4px;padding-top:14.4px;border-top:1px solid var(--line)}
-.extra .big{font-size:31.2px}
+.extra .big{color:var(--accent);font-size:31.2px}
 .extra[hidden]{display:none}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .overlay[hidden]{display:none}
@@ -166,8 +166,8 @@ main{padding:28px 8px 0}
 (function(){
   var MONTHS=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
   var KEY="zarplata-v1";
-  var state={hours:8,rate:0,exp:0,cur:"₽",off:{}};
-  try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){state.hours=s.hours;state.rate=s.rate;state.cur=s.cur||"₽";state.exp=s.exp||0;state.off=s.off||{};}}catch(e){}
+  var state={hours:8,rate:0,exp:0,cur:"€",off:{}};
+  try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){state.hours=s.hours;state.rate=s.rate;state.cur=(s.cur&&s.cur!=="₽")?s.cur:"€";state.exp=s.exp||0;state.off=s.off||{};}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 
   var now=new Date();var lastTotal=0;
@@ -256,7 +256,7 @@ main{padding:28px 8px 0}
   $("setCancel").onclick=function(){$("settings").hidden=true;};
   $("setSave").onclick=function(){
     var h=parseFloat($("hours").value),r=parseFloat($("rate").value),e=parseFloat($("exp").value);
-    state.hours=isNaN(h)?0:h;state.rate=isNaN(r)?0:r;state.cur=$("cur").value.trim()||"₽";state.exp=isNaN(e)?0:Math.max(0,e);
+    state.hours=isNaN(h)?0:h;state.rate=isNaN(r)?0:r;state.cur=$("cur").value.trim()||"€";state.exp=isNaN(e)?0:Math.max(0,e);
     save();$("settings").hidden=true;
   };
 
