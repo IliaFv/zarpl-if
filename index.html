@@ -150,7 +150,7 @@ main{padding:13px 8px 0}
       <button id="bkSave">Сохранить в память</button>
     </div>
     <div class="note" id="bkNote"></div>
-    <input id="bkFile" type="file" accept="application/json,.json,text/plain" style="display:none">
+    <input id="bkFile" type="file" accept="text/plain,.txt,application/json,.json" style="display:none">
   </div>
 </div>
 
@@ -419,11 +419,11 @@ main{padding:13px 8px 0}
   /* Резервная копия */
   function saveBackup(){
     var data=JSON.stringify({app:"zarplata-if",v:1,hours:state.hours,rate:state.rate,exp:state.exp,cur:state.cur,off:state.off});
-    var name="zarplata-"+ymd(new Date())+".json";
+    var name="zarplata-"+ymd(new Date())+".txt";
     function done(){state.bk=Date.now();save();$("bkNote").textContent="Копия сохранена.";}
     function download(){
       var a=document.createElement("a");
-      a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+      a.href=URL.createObjectURL(new Blob([data],{type:"text/plain"}));
       a.download=name;document.body.appendChild(a);a.click();
       setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
       done();
@@ -431,10 +431,8 @@ main{padding:13px 8px 0}
     var f=null;
     try{
       if(navigator.canShare&&navigator.share){
-        var f1=new File([data],name,{type:"application/json"});
-        var f2=new File([data],name.replace(".json",".txt"),{type:"text/plain"});
+        var f1=new File([data],name,{type:"text/plain"});
         if(navigator.canShare({files:[f1]}))f=f1;
-        else if(navigator.canShare({files:[f2]}))f=f2;
       }
     }catch(e){f=null;}
     if(f){
