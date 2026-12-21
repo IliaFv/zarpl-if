@@ -234,7 +234,7 @@ main{padding:13px 8px 0}
     el.addEventListener("pointerdown",function(e){
       fired=false;sx=e.clientX;sy=e.clientY;
       if(onStart)onStart();
-      t=setTimeout(function(){fired=true;hapt();if(onEnd)onEnd();fn();},500);
+      t=setTimeout(function(){fired=true;hapt();if(onEnd)onEnd();fn();},350);
     });
     function cancel(){clearTimeout(t);if(onEnd)onEnd();}
     el.addEventListener("pointerup",cancel);
@@ -415,6 +415,10 @@ main{padding:13px 8px 0}
       $("exBig").textContent=money(v);$("extra").hidden=false;
     });
   })();
+
+  /* Не даём системе запускать своё долгое нажатие и вибрацию */
+  document.addEventListener("contextmenu",function(e){if(!(e.target&&e.target.tagName==="INPUT"))e.preventDefault();});
+  document.addEventListener("selectstart",function(e){if(!(e.target&&e.target.tagName==="INPUT"))e.preventDefault();});
 
   /* Резервная копия */
   function saveBackup(){
