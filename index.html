@@ -58,7 +58,7 @@ main{padding:4.8px 12px 0;touch-action:pan-y}
 .day{width:84%;max-width:62.4px;aspect-ratio:1/1;border-radius:50%;border:2px solid transparent;
   background:none;font-size:20.4px;font-weight:400;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation}
 .day.off{border-color:var(--off-ring);background:var(--off-fill)}
-.day.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4.8px var(--today)}
+.day.today:not(.off){border-color:var(--accent)}
 .day.pressing{transform:scale(.92)}
 .day.we{font-weight:800;color:var(--accent)}
 .hint{color:var(--muted);font-size:15.6px;text-align:center;padding:12px 19.2px 4.8px;line-height:1.4}
@@ -85,8 +85,12 @@ input{width:100%;font:inherit;font-size:20.4px;padding:14.4px;border-radius:12px
 .row{display:flex;gap:12px}
 .row>div{flex:1;min-width:0}
 input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;font-size:17px;padding:12px 8px;text-align:left;display:block}
-#period .sheet{width:calc(100% - 40px);max-width:400px;margin-bottom:20px;border-radius:24px;padding:20px 16px}
+#period .sheet,#jump .sheet,#remind .sheet{width:calc(100% - 40px);max-width:400px;margin-bottom:20px;border-radius:24px;padding:20px 16px}
 #period .row{gap:8px}
+body{padding-top:30px}
+#settings input{padding-top:8.9px;padding-bottom:8.9px}
+#settings .btns button{padding-top:11.3px;padding-bottom:11.3px}
+.bk-title{font-size:26.9px;color:#ee8b8b;margin-top:30px}
 .btns{display:flex;gap:12px;margin-top:21.6px}
 .btns button{flex:1;padding:16.8px;border-radius:14.4px;border:1px solid var(--line);background:var(--bg);font-weight:700}
 .btns .primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -94,7 +98,7 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
 .note{color:var(--muted);font-size:15.6px;margin-top:7.2px}
 
 html{background:var(--bg)}
-main{padding:28px 8px 0}
+main{padding:13px 8px 0}
 .nav button{width:36px}
 .month{font-size:min(27.6px,6.6vw)}
 </style>
@@ -112,7 +116,7 @@ main{padding:28px 8px 0}
 <main>
   <div class="dow"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
   <div class="grid" id="grid"></div>
-  <div class="hint">Удерживайте дату, чтобы отметить выходной</div>
+  <div class="hint" id="hint">Удерживайте дату, чтобы отметить выходной</div>
 </main>
 
 <div class="bottom">
@@ -140,12 +144,44 @@ main{padding:28px 8px 0}
       <button id="setCancel">Отмена</button>
       <button class="primary" id="setSave">Сохранить</button>
     </div>
+    <label class="bk-title">Копия данных</label>
+    <div class="btns" style="margin-top:0">
+      <button id="bkLoad">Загрузить из памяти</button>
+      <button id="bkSave">Сохранить в память</button>
+    </div>
+    <div class="note" id="bkNote"></div>
+    <input id="bkFile" type="file" accept="application/json,.json,text/plain" style="display:none">
   </div>
 </div>
 
 <!-- Меню даты -->
 <div class="overlay clear" id="dayMenu" hidden>
   <div class="pop" id="pop"><button id="dayToggle"></button></div>
+</div>
+
+<!-- Напоминание о копии -->
+<div class="overlay" id="remind" hidden>
+  <div class="sheet">
+    <h2>Копия данных</h2>
+    <div class="note" style="font-size:15px;margin:0">Копия не сохранялась больше 14 дней. Сохраните её, чтобы не потерять данные.</div>
+    <div class="btns">
+      <button id="rLater">Позже</button>
+      <button class="primary" id="rSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Переход к дате -->
+<div class="overlay" id="jump" hidden>
+  <div class="sheet">
+    <h2>Перейти к дате</h2>
+    <label for="jDate">Дата</label>
+    <input id="jDate" type="date">
+    <div class="btns">
+      <button id="jCancel">Отмена</button>
+      <button class="primary" id="jGo">Перейти</button>
+    </div>
+  </div>
 </div>
 
 <!-- Период -->
@@ -170,8 +206,8 @@ main{padding:28px 8px 0}
 (function(){
   var MONTHS=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
   var KEY="zarplata-v1";
-  var state={hours:8,rate:0,exp:0,cur:"€",off:{}};
-  try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){state.hours=s.hours;state.rate=s.rate;state.cur=(s.cur&&s.cur!=="₽")?s.cur:"€";state.exp=s.exp||0;state.off=s.off||{};}}catch(e){}
+  var state={hours:8,rate:0,exp:0,cur:"€",off:{},bk:0};
+  try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){state.hours=s.hours;state.rate=s.rate;state.cur=(s.cur&&s.cur!=="₽")?s.cur:"€";state.exp=s.exp||0;state.off=s.off||{};state.bk=s.bk||0;}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 
   var now=new Date();var lastTotal=0;
@@ -214,6 +250,8 @@ main{padding:28px 8px 0}
     var grid=$("grid");grid.innerHTML="";
     var first=new Date(view.y,view.m,1).getDay();
     var offset=(first+6)%7;
+    var locked=(view.y*12+view.m)<(now.getFullYear()*12+now.getMonth()-1);
+    $("hint").textContent=locked?"Этот месяц закрыт для изменений":"Удерживайте дату, чтобы отметить выходной";
     for(var i=0;i<offset;i++){grid.appendChild(document.createElement("div"));}
     var n=daysIn(view.y,view.m);
     for(var d=1;d<=n;d++){
@@ -223,7 +261,7 @@ main{padding:28px 8px 0}
         var b=document.createElement("button");
         b.className="day"+(state.off[k]?" off":"")+(isToday(d)?" today":"")+(((offset+d-1)%7)>=5?" we":"");
         b.textContent=d;
-        longPress(b,function(){openDay(k,d,b);},function(){b.classList.add("pressing")},function(){b.classList.remove("pressing")});
+        if(!locked)longPress(b,function(){openDay(k,d,b);},function(){b.classList.add("pressing")},function(){b.classList.remove("pressing")});
         cell.appendChild(b);grid.appendChild(cell);
       })(d);
     }
@@ -333,7 +371,20 @@ main{padding:28px 8px 0}
         render();
       }
     });
-    $("monthName").onclick=function(){view.y=now.getFullYear();view.m=now.getMonth();render();};
+    var nameFired=longPress($("monthName"),function(){
+      $("jDate").value=ymd(new Date(view.y,view.m,Math.min(now.getDate(),daysIn(view.y,view.m))));
+      $("jump").hidden=false;
+    },null,null);
+    $("monthName").onclick=function(){
+      if(nameFired())return;
+      view.y=now.getFullYear();view.m=now.getMonth();render();
+    };
+    $("jCancel").onclick=function(){$("jump").hidden=true;};
+    $("jGo").onclick=function(){
+      var v=$("jDate").value;if(!v)return;
+      var p=v.split("-");view.y=parseInt(p[0],10);view.m=parseInt(p[1],10)-1;
+      $("jump").hidden=true;render();
+    };
   })();
 
   /* Свайп убирает результат */
@@ -365,7 +416,67 @@ main{padding:28px 8px 0}
     });
   })();
 
+  /* Резервная копия */
+  function saveBackup(){
+    var data=JSON.stringify({app:"zarplata-if",v:1,hours:state.hours,rate:state.rate,exp:state.exp,cur:state.cur,off:state.off});
+    var name="zarplata-"+ymd(new Date())+".json";
+    function done(){state.bk=Date.now();save();$("bkNote").textContent="Копия сохранена.";}
+    function download(){
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+      a.download=name;document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+      done();
+    }
+    var file=null;
+    try{file=new File([data],name,{type:"application/json"});}catch(e){}
+    if(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:"Зарплата IF"}).then(done).catch(function(e){
+        if(e&&e.name==="AbortError")return;
+        download();
+      });
+    }else{download();}
+  }
+  $("bkSave").onclick=saveBackup;
+  $("bkLoad").onclick=function(){$("bkFile").value="";$("bkFile").click();};
+  $("bkFile").onchange=function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var d=JSON.parse(r.result);
+        if(!d||d.app!=="zarplata-if"||typeof d.off!=="object")throw new Error("bad");
+        state.hours=Number(d.hours)||0;state.rate=Number(d.rate)||0;state.exp=Number(d.exp)||0;
+        state.cur=d.cur||"€";state.off=d.off||{};state.bk=Date.now();
+        save();render();
+        $("hours").value=state.hours;$("rate").value=state.rate||"";$("exp").value=state.exp||"";$("cur").value=state.cur;
+        $("bkNote").textContent="Данные загружены.";
+      }catch(e){$("bkNote").textContent="Этот файл не подходит.";}
+    };
+    r.onerror=function(){$("bkNote").textContent="Не удалось прочитать файл.";};
+    r.readAsText(f);
+  };
+  $("rLater").onclick=function(){state.bk=Date.now()-13*86400000;save();$("remind").hidden=true;};
+  $("rSave").onclick=function(){$("remind").hidden=true;saveBackup();};
+
+  /* Обновление даты при возвращении в приложение */
+  var lastDay=now.toDateString();
+  function refreshDate(){
+    var n=new Date();
+    if(n.toDateString()===lastDay)return;
+    var wasCurrent=(view.y===now.getFullYear()&&view.m===now.getMonth());
+    now=n;lastDay=n.toDateString();
+    if(wasCurrent){view.y=now.getFullYear();view.m=now.getMonth();}
+    render();
+  }
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshDate();});
+  window.addEventListener("pageshow",refreshDate);
+  window.addEventListener("focus",refreshDate);
+  setInterval(refreshDate,60000);
+
   render();
+  if(!state.bk){state.bk=Date.now();save();}
+  else if(Date.now()-state.bk>14*86400000){setTimeout(function(){$("remind").hidden=false;},600);}
 })();
 </script>
 <script>
