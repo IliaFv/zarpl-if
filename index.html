@@ -428,10 +428,17 @@ main{padding:13px 8px 0}
       setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
       done();
     }
-    var file=null;
-    try{file=new File([data],name,{type:"application/json"});}catch(e){}
-    if(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],title:"Зарплата IF"}).then(done).catch(function(e){
+    var f=null;
+    try{
+      if(navigator.canShare&&navigator.share){
+        var f1=new File([data],name,{type:"application/json"});
+        var f2=new File([data],name.replace(".json",".txt"),{type:"text/plain"});
+        if(navigator.canShare({files:[f1]}))f=f1;
+        else if(navigator.canShare({files:[f2]}))f=f2;
+      }
+    }catch(e){f=null;}
+    if(f){
+      navigator.share({files:[f],title:"Зарплата IF"}).then(done).catch(function(e){
         if(e&&e.name==="AbortError")return;
         download();
       });
